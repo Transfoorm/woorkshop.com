@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<style>
+  :root {
+    --bg: #0a0e15;
+    --chrome: #0c1018;
+    --panel: #0e131b;
+    --card: #0d121a;
+    --line: #1a212d;
+    --line-soft: #151b25;
+    --text: #e8ecf3;
+    --muted: #8a93a3;
+    --dim: #5d6676;
+    --blue: #4c9dff;
+    --tree: #4a5261;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column;
+    min-width: 1100px; min-height: 1024px;
+    overflow: auto;
+  }
+  i[data-i] { display: inline-flex; flex: none; }
+  i[data-i] svg { width: 100%; height: 100%; display: block; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ---------- window chrome ---------- */
+  .tabbar { height: 52px; display: flex; align-items: center; background: var(--chrome); flex: none; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 18px 0 27px; min-width: 184px; font-weight: 600; font-size: 14.5px; }
+  .logo { width: 26px; height: 26px; border-radius: 6px; background: linear-gradient(140deg, #5aa5ff, #2563eb); display: grid; place-items: center; }
+  .logo i { width: 19px; height: 19px; color: #0b1220; }
+  .tab { width: 212px; height: 31px; border-radius: 8px; background: #171d29; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 11px; font-size: 13.5px; }
+  .tab i { width: 15px; height: 15px; color: #c9d0db; }
+  .newtab { margin-left: 18px; width: 18px; height: 18px; color: #c9d0db; }
+
+  .toolbar { height: 42px; display: flex; align-items: center; background: var(--chrome); border-bottom: 1px solid var(--line-soft); flex: none; padding-bottom: 2px; }
+  .nav-btn { width: 20px; height: 20px; color: #dfe4ec; }
+  .nav-btn.off { color: #3a4250; }
+  .reload { width: 30px; height: 28px; border-radius: 7px; background: #141a24; display: grid; place-items: center; }
+  .reload i { width: 15px; height: 15px; color: #6c7585; }
+  .omni { flex: 1; height: 32px; margin: 0 30px 0 36px; border-radius: 9px; background: #111620; border: 1px solid #161c27; display: flex; align-items: center; padding: 0 14px 0 13px; gap: 13px; }
+  .omni .s { width: 17px; height: 17px; color: #8f98a8; }
+  .omni input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font: inherit; font-size: 14px; }
+  .omni input::placeholder { color: #7f8898; }
+  .omni .a { width: 17px; height: 17px; color: #aab2c0; margin-left: 4px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #171d29; display: grid; place-items: center; margin-right: 18px; }
+  .avatar i { width: 16px; height: 16px; color: #c5ccd8; }
+
+  /* ---------- body ---------- */
+  .app { flex: 1; display: flex; min-height: 0; }
+
+  .rail { width: 162px; flex: none; padding: 12px 8px; border-right: 1px solid var(--line-soft); }
+  .rail a { display: flex; align-items: center; gap: 13px; height: 40px; margin-bottom: 6.5px; padding: 0 11px; border-radius: 7px; color: #c2c9d5; text-decoration: none; font-size: 14px; }
+  .rail a i { width: 23px; height: 23px; color: #aeb6c4; }
+  .rail a:hover { background: #121823; }
+  .rail a.on { background: #18233a; color: #e9eefa; }
+  .rail a.on i { color: #6f9df5; }
+
+  .side { width: 328px; flex: none; background: var(--panel); border-right: 1px solid var(--line-soft); padding: 22px 6px 0 13px; }
+  .side h2 { font-size: 18px; font-weight: 600; line-height: 24px; }
+  .find { margin: 11px 0 0; height: 35px; border-radius: 9px; background: #121821; border: 1px solid #1a212c; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  .find i { width: 16px; height: 16px; color: #7d8696; }
+  .find input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font: inherit; }
+  .find input::placeholder { color: #6f7888; }
+
+  .tree { list-style: none; margin-top: 12px; font-size: 14px; color: #c4cbd6; }
+  .tree ul { list-style: none; }
+  .row { display: flex; align-items: center; height: 31px; cursor: pointer; border-radius: 5px; }
+  .row .ic { width: 20px; height: 20px; margin-right: 11px; }
+  .root { margin-top: 10px; }
+  .root:first-child { margin-top: 0; }
+  .root > .row { height: 32px; }
+  .root > .row .chev { width: 13px; height: 13px; color: #b9c0cc; margin: 0 9px 0 1px; }
+  .root > .row .ic { width: 22px; height: 22px; margin-right: 11px; }
+  /* connector lines */
+  .kids { margin-left: 24px; }
+  .kids > li { position: relative; padding-left: 21px; }
+  .kids > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--tree); }
+  .kids > li:last-child::before { bottom: auto; height: 16px; border-bottom-left-radius: 5px; }
+  .kids > li::after { content: ""; position: absolute; left: 0; top: 15px; width: 11px; border-top: 1.5px solid var(--tree); }
+  .kids > li:last-child::after { display: none; }
+  .kids > li:last-child::before { width: 11px; border-bottom: 1.5px solid var(--tree); }
+  .kids .kids { margin-left: 9px; margin-top: 1px; }
+  .kids .kids > li { padding-left: 13px; }
+  .kids .kids .row { height: 32px; padding-left: 6px; font-size: 13.5px; }
+  .kids .kids .row .ic { width: 18px; height: 18px; margin-right: 10px; }
+  .kids .kids > li::after, .kids .kids > li:last-child::before { width: 9px; }
+  .kids .kids .row.on { background: #1a3358; color: #f1f5fc; }
+  .kids .kids .row:hover:not(.on) { background: #131a25; }
+
+  /* ---------- main ---------- */
+  main { flex: 1; min-width: 0; padding: 78px 35px 40px 56px; }
+  .crumb { display: flex; align-items: center; gap: 12px; color: var(--blue); font-size: 16px; font-weight: 500; }
+  .crumb i { width: 21px; height: 21px; }
+  h1 { font-size: 35px; font-weight: 600; letter-spacing: -.2px; line-height: 44px; margin-top: 4px; }
+  .sub { margin-top: 22px; font-size: 15.5px; color: #9099a9; }
+  .sub b { font-weight: 500; color: #d9dee7; }
+  .ask { margin-top: 30px; height: 60px; border-radius: 11px; background: #0f141d; border: 1px solid var(--line); display: flex; align-items: center; padding: 0 16px 0 19px; }
+  .ask .sp { width: 26px; height: 26px; color: #3f8cff; }
+  .ask input { flex: 1; margin-left: 15px; background: none; border: 0; outline: 0; color: var(--text); font: inherit; font-size: 15px; }
+  .ask input::placeholder { color: #6e7787; }
+  .go { width: 32px; height: 32px; border-radius: 50%; background: #141a25; display: grid; place-items: center; }
+  .go i { width: 16px; height: 16px; color: #7a8393; }
+
+  h3 { margin-top: 44px; font-size: 16px; font-weight: 600; }
+  .grid { margin-top: 13px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px 14px; }
+  .card { position: relative; height: 115px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); padding: 16px 48px 0 70px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .card:hover { border-color: #2a3547; background: #10161f; }
+  .tile { position: absolute; left: 15px; top: 15px; width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; }
+  .tile i { width: 25px; height: 25px; }
+  .card strong { display: block; font-size: 14.5px; font-weight: 600; line-height: 34px; }
+  .card p { font-size: 12.5px; line-height: 20.5px; color: #98a1b0; max-width: 200px; margin-top: 2px; }
+  .card .arr { position: absolute; right: 15px; top: 36px; width: 16px; height: 16px; color: #aab2bf; }
+  .t-blue { background: #132544; color: #4c9dff; }
+  .t-green { background: #11301f; color: #4fd08a; }
+  .t-purple { background: #241b3f; color: #a78bfa; }
+  .t-amber { background: #36280f; color: #f7b84b; }
+  .t-teal { background: #0f2e2b; color: #3ed3b0; }
+  .t-cyan { background: #0f2b38; color: #3cc7e0; }
+
+  .more { margin-top: 36px; height: 96px; border-radius: 10px; background: var(--card); border: 1px solid var(--line-soft); display: flex; align-items: center; padding: 0 19px 0 22px; }
+  .more .sp { width: 34px; height: 34px; color: #3f7dff; }
+  .more div { flex: 1; margin-left: 21px; }
+  .more strong { display: block; font-size: 13px; font-weight: 600; }
+  .more span { display: block; font-size: 12px; color: #98a1b0; margin-top: 3px; }
+  .askai { height: 35px; padding: 0 16px 0 20px; border-radius: 18px; background: #233469; color: #dbe5ff; font-size: 12.5px; font-weight: 500; display: flex; align-items: center; gap: 13px; }
+  .askai:hover { background: #2b4082; }
+  .askai i { width: 15px; height: 15px; }
+
+  /* ---------- theme toggle ---------- */
+  html { color-scheme: dark; }
+  .omni { margin-right: 16px; }
+  .theme { position: relative; flex: none; width: 60px; height: 30px; border-radius: 15px; background: #141a24; border: 1px solid #1c2330; display: flex; align-items: center; justify-content: space-between; padding: 0 7px; margin-right: 12px; }
+  .theme::before { content: ""; position: absolute; top: 2px; left: 2px; width: 26px; height: 24px; border-radius: 12px; background: #2a3a5e; transform: translateX(28px); transition: transform .2s ease, background .2s; }
+  .theme i { position: relative; width: 15px; height: 15px; color: #5d6676; transition: color .2s; }
+  .theme .moon { color: #dfe6ff; }
+
+  /* ---------- light theme ---------- */
+  html.light { color-scheme: light;
+    --bg: #f3f5f9; --chrome: #e8ecf2; --panel: #f9fafc; --card: #ffffff;
+    --line: #dce1e9; --line-soft: #dfe4ec; --text: #141a24; --muted: #5d6676;
+    --dim: #8a93a3; --blue: #2f6fe0; --tree: #b4bcc8; }
+  .light .theme { background: #d9dfe8; border-color: #cdd4df; }
+  .light .theme::before { transform: none; background: #fff; box-shadow: 0 1px 2px rgba(20,26,36,.25); }
+  .light .theme .sun { color: #e08a00; }
+  .light .theme .moon { color: #7d8696; }
+  .light .tab { background: #fff; }
+  .light .tab i, .light .newtab { color: #4a5361; }
+  .light .nav-btn { color: #2a323f; }
+  .light .nav-btn.off { color: #b8c0cc; }
+  .light .reload, .light .avatar { background: #dbe0e9; }
+  .light .avatar i { color: #4a5361; }
+  .light .omni, .light .find, .light .ask { background: #fff; border-color: #d5dbe5; }
+  .light .omni .a { color: #5d6676; }
+  .light .rail a { color: #3a4350; }
+  .light .rail a i { color: #5d6676; }
+  .light .rail a:hover { background: #e4e8ef; }
+  .light .rail a.on { background: #d9e6fd; color: #12305f; }
+  .light .rail a.on i { color: #2f6fe0; }
+  .light .tree { color: #2f3744; }
+  .light .root > .row .chev { color: #5d6676; }
+  .light .tree .ic[style*="#d5dae3"], .light .tree .ic[style*="#aab2bf"] { color: #5d6676 !important; }
+  .light .kids .kids .row.on { background: #d3e3fd; color: #0f2a55; }
+  .light .kids .kids .row:hover:not(.on) { background: #eceff4; }
+  .light .sub, .light .card p, .light .more span { color: #5d6676; }
+  .light .sub b { color: #1b2330; }
+  .light .go { background: #eef1f6; }
+  .light .card:hover { border-color: #b9c6da; background: #fff; }
+  .light .card .arr { color: #6b7483; }
+  .light .t-blue { background: #dde9fd; color: #2f6fe0; }
+  .light .t-green { background: #dcf5e6; color: #1f9d57; }
+  .light .t-purple { background: #ebe5fd; color: #7c5ce0; }
+  .light .t-amber { background: #fdf0d3; color: #c98a0a; }
+  .light .t-teal { background: #d8f4ee; color: #12967c; }
+  .light .t-cyan { background: #d7f1f7; color: #1193ad; }
+  .light .askai { background: #2f5fd0; color: #fff; }
+  .light .askai:hover { background: #2854bb; }
+</style>
+<script>
+  try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}
+</script>
+</head>
+<body>
+
+<div class="tabbar">
+  <div class="brand"><span class="logo"><i data-i="logo"></i></span>Woorkshop.com</div>
+  <div class="tab">New Tab <i data-i="x"></i></div>
+  <i class="newtab" data-i="plus"></i>
+</div>
+
+<div class="toolbar">
+  <i class="nav-btn" data-i="back" style="margin-left:25px"></i>
+  <i class="nav-btn off" data-i="fwd" style="margin-left:18px"></i>
+  <span class="reload" style="margin-left:19px"><i data-i="reload"></i></span>
+  <label class="omni">
+    <i class="s" data-i="search"></i>
+    <input placeholder="Ask anything or search the web...">
+    <i class="a" data-i="star"></i>
+    <i class="a" data-i="tune" style="margin-left:4px"></i>
+  </label>
+  <button class="theme" id="theme" title="Switch between light and dark" aria-label="Switch between light and dark theme"><i class="sun" data-i="sun"></i><i class="moon" data-i="moon"></i></button>
+  <span class="avatar"><i data-i="userf"></i></span>
+</div>
+
+<div class="app">
+  <nav class="rail">
+    <a href="#"><i data-i="home"></i>Home</a>
+    <a href="#" class="on"><i data-i="nodes"></i>Routines</a>
+    <a href="#"><i data-i="chat"></i>Chat</a>
+    <a href="#"><i data-i="search"></i>Search</a>
+    <a href="#"><i data-i="bookmark"></i>Bookmarks</a>
+    <a href="#"><i data-i="clock"></i>History</a>
+    <a href="#"><i data-i="gear"></i>Settings</a>
+  </nav>
+
+  <aside class="side">
+    <h2>Routines</h2>
+    <label class="find"><i data-i="search"></i><input placeholder="Search routines..."></label>
+
+    <ul class="tree">
+      <li class="root">
+        <div class="row"><i class="chev" data-i="down"></i><i class="ic" data-i="briefcase" style="color:#3b8cf5"></i>Work</div>
+        <ul class="kids">
+          <li><div class="row"><i class="ic" data-i="calendar" style="color:#6aa6ff"></i>Meetings</div></li>
+          <li><div class="row"><i class="ic" data-i="doc" style="color:#d5dae3"></i>Reports</div></li>
+          <li><div class="row"><i class="ic" data-i="monitor" style="color:#d5dae3"></i>Presentations</div></li>
+          <li><div class="row"><i class="ic" data-i="warn" style="color:#f5a524"></i>Incidents</div>
+            <ul class="kids">
+              <li><div class="row on"><i class="ic" data-i="play" style="color:#4c9dff"></i>Create presentation</div></li>
+              <li><div class="row"><i class="ic" data-i="doc" style="color:#aab2bf"></i>Read procedure</div></li>
+              <li><div class="row"><i class="ic" data-i="users" style="color:#aab2bf"></i>Notify stakeholders</div></li>
+              <li><div class="row"><i class="ic" data-i="clipboard" style="color:#f0c35a"></i>Log incident</div></li>
+              <li><div class="row"><i class="ic" data-i="check" style="color:#8fa9d6"></i>Follow up actions</div></li>
+            </ul>
+          </li>
+          <li><div class="row"><i class="ic" data-i="cap" style="color:#2fb39a"></i>Training</div></li>
+          <li><div class="row"><i class="ic" data-i="folder" style="color:#3f8df0"></i>Administration</div></li>
+          <li><div class="row"><i class="ic" data-i="chat" style="color:#5aa2ff"></i>Communication</div></li>
+        </ul>
+      </li>
+      <li class="root">
+        <div class="row"><i class="chev" data-i="right"></i><i class="ic" data-i="person" style="color:#2fc4a5"></i>Personal</div>
+        <ul class="kids">
+          <li><div class="row"><i class="ic" data-i="heart" style="color:#f0a43c"></i>Health &amp; Fitness</div></li>
+          <li><div class="row"><i class="ic" data-i="dollar" style="color:#4fcf73"></i>Finance</div></li>
+          <li><div class="row"><i class="ic" data-i="book" style="color:#8e7cf0"></i>Learning</div></li>
+          <li><div class="row"><i class="ic" data-i="home" style="color:#a78bfa"></i>Home</div></li>
+        </ul>
+      </li>
+      <li class="root" style="margin-top:14px">
+        <div class="row"><i class="chev" data-i="right"></i><i class="ic" data-i="wrench" style="color:#3b8cf5"></i>Maintenance</div>
+        <ul class="kids">
+          <li><div class="row"><i class="ic" data-i="gear" style="color:#aab2bf"></i>Equipment Checks</div></li>
+          <li><div class="row"><i class="ic" data-i="cloud" style="color:#5aa2ff"></i>System Updates</div></li>
+          <li><div class="row"><i class="ic" data-i="shield" style="color:#aab2bf"></i>Safety</div></li>
+        </ul>
+      </li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="crumb"><i data-i="window"></i>Routines</div>
+    <h1>Your AI-powered routine workshop</h1>
+    <p class="sub">Find and run the <b>right routine</b>, <b>or let AI help you get started.</b></p>
+
+    <label class="ask">
+      <i class="sp" data-i="sparkle"></i>
+      <input placeholder="What would you like to do?">
+      <span class="go"><i data-i="arrow"></i></span>
+    </label>
+
+    <h3>Popular routines</h3>
+    <div class="grid">
+      <div class="card"><span class="tile t-blue"><i data-i="monitor"></i></span><strong>Create presentation</strong><p>Build a slide deck from a template or existing content.</p><i class="arr" data-i="arrow"></i></div>
+      <div class="card"><span class="tile t-green"><i data-i="doc"></i></span><strong>Read procedure</strong><p>Open and review a procedure or policy document.</p><i class="arr" data-i="arrow"></i></div>
+      <div class="card"><span class="tile t-purple"><i data-i="clipboard"></i></span><strong>Log incident</strong><p>Record an incident and follow the required steps.</p><i class="arr" data-i="arrow"></i></div>
+      <div class="card"><span class="tile t-amber"><i data-i="calendar"></i></span><strong>Plan daily tasks</strong><p>Get your day organised with your key tasks and priorities.</p><i class="arr" data-i="arrow"></i></div>
+      <div class="card"><span class="tile t-teal"><i data-i="gear"></i></span><strong>Check equipment</strong><p>Run a maintenance check for your equipment.</p><i class="arr" data-i="arrow"></i></div>
+      <div class="card"><span class="tile t-cyan"><i data-i="target"></i></span><strong>Work on goals</strong><p>View your goals and get step-by-step support.</p><i class="arr" data-i="arrow"></i></div>
+    </div>
+
+    <div class="more">
+      <i class="sp" data-i="sparkle"></i>
+      <div><strong>Need something else?</strong><span>Use natural language to find a routine, or ask the AI for help.</span></div>
+      <button class="askai">Ask AI <i data-i="arrow"></i></button>
+    </div>
+  </main>
+</div>
+
+<script>
+// s = stroked icon, f = filled icon
+const S = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const F = p => `<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">${p}</svg>`;
+const K = 'stroke="#0d121a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const I = {
+  // crossed hammer and spanner
+  logo: S('<path d="M19 20 8.500 9.500" stroke-width="2.600"/><path d="M4.800 11.200 10.200 5.800" stroke-width="4.600" stroke-linecap="butt"/><path d="M5 20 15.240 9.260" stroke-width="2.600"/><path d="M20.690 6.720A3.200 3.200 0 1 1 17.780 3.810" stroke-width="2.600"/>'),
+  x: S('<path d="M6 6l12 12M18 6 6 18"/>'),
+  plus: S('<path d="M12 4v16M4 12h16"/>'),
+  back: S('<path d="M20 12H5M11 5l-7 7 7 7"/>'),
+  fwd: S('<path d="M4 12h15M13 5l7 7-7 7"/>'),
+  reload: S('<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/>'),
+  search: S('<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/>'),
+  star: S('<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.200-.9z"/>'),
+  tune: S('<path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="1.6"/><circle cx="10" cy="12" r="1.6"/><circle cx="18" cy="17" r="1.6"/>'),
+  userf: F('<circle cx="12" cy="8" r="4.2"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z"/>'),
+  home: S('<path d="M3 10.5 12 3l9 7.500V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+  nodes: S('<circle cx="12" cy="5.500" r="3"/><circle cx="5" cy="18.500" r="2.500"/><circle cx="19" cy="18.500" r="2.500"/><path d="M10.500 8 6.200 16.200M13.500 8l4.300 8.200"/>'),
+  chat: S('<path d="M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 21l2-5.300A8.500 8.500 0 1 1 21 11.500z"/>'),
+  bookmark: S('<path d="M6 3h12v18l-6-4.500L6 21z"/>'),
+  clock: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>'),
+  gear: S('<path d="M12.220 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.730l-.43.250a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.730.730l-.22.380a2 2 0 0 0 .730 2.730l.15.1a2 2 0 0 1 1 1.720v.510a2 2 0 0 1-1 1.740l-.15.090a2 2 0 0 0-.73 2.730l.22.380a2 2 0 0 0 2.730.730l.15-.080a2 2 0 0 1 2 0l.43.250a2 2 0 0 1 1 1.730V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.730l.43-.250a2 2 0 0 1 2 0l.15.080a2 2 0 0 0 2.730-.730l.22-.390a2 2 0 0 0-.73-2.730l-.15-.080a2 2 0 0 1-1-1.740v-.5a2 2 0 0 1 1-1.740l.15-.090a2 2 0 0 0 .73-2.730l-.22-.380a2 2 0 0 0-2.730-.730l-.15.080a2 2 0 0 1-2 0l-.43-.250a2 2 0 0 1-1-1.730V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
+  down: S('<path d="m5 9 7 7 7-7"/>'),
+  right: S('<path d="m9 5 7 7-7 7"/>'),
+  briefcase: F('<path d="M9 3h6a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v3H2V9a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2zm0 2v2h6V5zM2 14h20v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/>'),
+  calendar: S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  doc: S('<path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M9 12h6M9 16h6"/>'),
+  monitor: S('<rect x="3" y="4" width="18" height="12" rx="1.500"/><path d="M8 21h8M12 16v5"/>'),
+  warn: F('<path d="M12 2.500 1.500 21h21z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>') .replace('</svg>', `<path d="M12 10v5M12 18v.1" ${K}/></svg>`),
+  play: F('<circle cx="12" cy="12" r="10"/>').replace('</svg>', '<path d="M10 8v8l6.500-4z" fill="#0d1b33"/></svg>'),
+  users: F('<circle cx="9" cy="8" r="4"/><path d="M1 21a8 8 0 0 1 16 0z"/><circle cx="17.500" cy="8.500" r="3"/><path d="M17.500 13c3.500.300 5.500 3.500 5.500 8h-4a10 10 0 0 0-3-7.500z"/>'),
+  clipboard: S('<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="currentColor"/>'),
+  check: F('<rect x="3" y="3" width="18" height="18" rx="3"/>').replace('</svg>', `<path d="m7.500 12.500 3 3 6-6.500" ${K}/></svg>`),
+  cap: F('<path d="M12 4 1 9l11 5 11-5z"/><path d="M5.500 12.800V16c0 1.700 3 3.200 6.500 3.200s6.500-1.500 6.500-3.200v-3.200L12 15.800z"/>'),
+  folder: F('<path d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/>'),
+  person: F('<circle cx="12" cy="7.500" r="4.500"/><path d="M3 21.500a9 9 0 0 1 18 0z"/>'),
+  heart: S('<path d="M19 14c1.490-1.460 3-3.210 3-5.500A5.500 5.500 0 0 0 16.500 3c-1.760 0-3 .5-4.500 2-1.500-1.500-2.740-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4.050 3 5.500l7 7z"/>'),
+  dollar: S('<circle cx="12" cy="12" r="9.500"/><path d="M15 9.500c-.5-1-1.600-1.500-3-1.500-1.700 0-3 .800-3 2s1 1.700 3 2 3 .800 3 2-1.300 2-3 2c-1.400 0-2.500-.5-3-1.500M12 6v12"/>'),
+  book: S('<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'),
+  wrench: F('<path d="M14.700 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940z"/>'),
+  cloud: S('<path d="M17.500 19H7a5 5 0 1 1 1.200-9.850A6.500 6.500 0 0 1 21 11.500 4 4 0 0 1 17.500 19z"/>'),
+  shield: S('<path d="M12 2 4 5v6c0 5 3.500 9 8 11 4.500-2 8-6 8-11V5z" fill="currentColor" fill-opacity=".25"/>'),
+  target: S('<circle cx="11" cy="13" r="8.500"/><circle cx="11" cy="13" r="4.500"/><path d="m11 13 9-9M17 4h3.500v0M20 4v3.500"/>'),
+  window: S('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 8.500h18" stroke-width="3.500"/>'),
+  sparkle: F('<path d="M10 4c.6 5 2.300 6.700 8 8-5.700 1.300-7.400 3-8 8-.6-5-2.300-6.700-8-8 5.700-1.300 7.400-3 8-8zM19 2c.2 1.800.900 2.600 3 3-2.100.4-2.800 1.200-3 3-.2-1.800-.900-2.600-3-3 2.100-.4 2.800-1.200 3-3z"/>'),
+  arrow: S('<path d="M4 12h15M13 6l6 6-6 6"/>'),
+  sun: S('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>'),
+  moon: F('<path d="M20.500 14.500A8.500 8.500 0 1 1 9.500 3.500a7 7 0 0 0 11 11z"/>'),
+};
+document.getElementById('theme').addEventListener('click', () => {
+  const light = document.documentElement.classList.toggle('light');
+  try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch (e) {}
+});
+document.querySelectorAll('i[data-i]').forEach(el => el.innerHTML = I[el.dataset.i] || '');
+
+// small touches so it feels alive
+document.querySelectorAll('.root > .row').forEach(r => r.addEventListener('click', () => {
+  const k = r.nextElementSibling, c = r.querySelector('.chev');
+  const hide = k.style.display !== 'none';
+  k.style.display = hide ? 'none' : '';
+  c.innerHTML = I[hide ? 'right' : 'down'];
+}));
+document.querySelectorAll('.kids .kids .row').forEach(r => r.addEventListener('click', () => {
+  document.querySelectorAll('.kids .kids .row.on').forEach(o => o.classList.remove('on'));
+  r.classList.add('on');
+}));
+</script>
+</body>
+</html>
