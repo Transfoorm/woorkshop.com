@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woorkshop.com – Example 2</title>
+<style>
+  :root { color-scheme: dark;
+    --bg: #0a0e15; --bar: #0c1018; --panel: #0e131b; --card: #0d121a; --field: #111620;
+    --line: #1a212d; --text: #e8ecf3; --soft: #c4cbd6; --muted: #8a93a3; --blue: #4c9dff;
+    --tree: #4a5261; --on: #1a3358; --on-text: #f1f5fc; --hover: #131a25; --chip: #151b26;
+    --run: #233469; --run-text: #dbe5ff; --ok: #3ed3a0; }
+  html.light { color-scheme: light;
+    --bg: #f3f5f9; --bar: #e8ecf2; --panel: #f9fafc; --card: #ffffff; --field: #ffffff;
+    --line: #dce1e9; --text: #141a24; --soft: #2f3744; --muted: #5d6676; --blue: #2f6fe0;
+    --tree: #b4bcc8; --on: #d3e3fd; --on-text: #0f2a55; --hover: #eceff4; --chip: #dbe0e9;
+    --run: #2f5fd0; --run-text: #ffffff; --ok: #12967c; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-width: 1000px;
+    font: 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  i[data-i] { display: inline-flex; flex: none; }
+  i[data-i] svg { width: 100%; height: 100%; display: block; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* top bar */
+  header { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 24px; background: var(--bar); border-bottom: 1px solid var(--line); }
+  .logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(140deg, #5aa5ff, #2563eb); display: grid; place-items: center; }
+  .logo i { width: 20px; height: 20px; color: #0b1220; }
+  .name { font-size: 15.500px; font-weight: 600; }
+  .drive { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 15px; background: var(--chip); font-size: 12.500px; color: var(--soft); }
+  .drive i { width: 15px; height: 15px; color: var(--blue); }
+  .drive b { font-weight: 600; color: var(--text); }
+  .drive::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .theme { position: relative; width: 60px; height: 30px; border-radius: 15px; background: var(--chip); border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 7px; }
+  .theme::before { content: ""; position: absolute; top: 2px; left: 2px; width: 26px; height: 24px; border-radius: 12px; background: #2a3a5e; transform: translateX(28px); transition: transform .2s; }
+  .theme i { position: relative; width: 15px; height: 15px; color: var(--muted); }
+  .theme .moon { color: #dfe6ff; }
+  .light .theme::before { transform: none; background: #fff; box-shadow: 0 1px 2px rgba(20,26,36,.25); }
+  .light .theme .sun { color: #e08a00; }
+  .light .theme .moon { color: #7d8696; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--chip); display: grid; place-items: center; }
+  .avatar i { width: 16px; height: 16px; color: var(--soft); }
+
+  .app { flex: 1; display: flex; min-height: 0; }
+
+  /* side list: work flows, routines under them */
+  aside { width: 330px; flex: none; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .top { padding: 20px 14px 0 16px; }
+  .top h2 { font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+  .new { display: flex; align-items: center; gap: 5px; font-size: 12.500px; font-weight: 500; color: var(--blue); padding: 4px 8px; border-radius: 6px; }
+  .new:hover { background: var(--hover); }
+  .new i { width: 13px; height: 13px; }
+  .find { margin-top: 12px; height: 35px; border-radius: 9px; background: var(--field); border: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  .find i { width: 16px; height: 16px; color: var(--muted); }
+  .find input, .ask input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font: inherit; }
+  .find input::placeholder, .ask input::placeholder { color: var(--muted); }
+  .flows { flex: 1; overflow: auto; list-style: none; padding: 12px 8px 12px 14px; color: var(--soft); }
+  .flows ul { list-style: none; margin-left: 11px; }
+  .flow { margin-bottom: 8px; }
+  .head { display: flex; align-items: center; height: 36px; border-radius: 6px; cursor: pointer; font-weight: 600; color: var(--text); }
+  .head:hover { background: var(--hover); }
+  .head .chev { width: 13px; height: 13px; margin: 0 9px 0 4px; color: var(--muted); }
+  .head .ic { width: 22px; height: 22px; margin-right: 11px; }
+  .head .count { margin-left: auto; margin-right: 8px; font-size: 11.500px; font-weight: 500; color: var(--muted); }
+  .flows ul li { position: relative; padding-left: 16px; }
+  .flows ul li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.500px solid var(--tree); }
+  .flows ul li::after { content: ""; position: absolute; left: 0; top: 16px; width: 10px; border-top: 1.500px solid var(--tree); }
+  .flows ul li:last-child::before { bottom: auto; height: 17px; width: 10px; border-bottom: 1.500px solid var(--tree); border-bottom-left-radius: 5px; }
+  .flows ul li:last-child::after { display: none; }
+  .rt { display: flex; align-items: center; height: 34px; padding: 0 6px 0 8px; border-radius: 6px; cursor: pointer; font-size: 13.500px; }
+  .rt .ic { width: 18px; height: 18px; margin-right: 10px; color: var(--muted); }
+  .rt:hover { background: var(--hover); }
+  .rt.on { background: var(--on); color: var(--on-text); }
+  .rt.on .ic { color: var(--blue); }
+  .rt .go { margin-left: auto; visibility: hidden; }
+  .rt:hover .go, .rt.on .go { visibility: visible; }
+  .go, .run { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 12px; background: var(--run); color: var(--run-text); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .go i, .run i { width: 12px; height: 12px; }
+  .go.busy, .run.busy { opacity: .7; }
+  .go.done, .run.done { background: transparent; color: var(--ok); }
+  .chat { margin: 0 12px 14px; height: 52px; flex: none; border-radius: 10px; border: 1px solid var(--line); background: var(--card); display: flex; align-items: center; gap: 12px; padding: 0 14px; cursor: pointer; }
+  .chat i { width: 21px; height: 21px; color: var(--blue); }
+  .chat b { display: block; font-size: 13.500px; font-weight: 600; }
+  .chat span { display: block; font-size: 12px; color: var(--muted); }
+
+  /* main */
+  main { flex: 1; min-width: 0; overflow: auto; padding: 64px 36px 40px 56px; }
+  h1 { font-size: 35px; font-weight: 600; letter-spacing: -.2px; line-height: 44px; }
+  .sub { margin-top: 14px; font-size: 15.500px; color: var(--muted); }
+  .ask { margin-top: 28px; height: 60px; border-radius: 11px; background: var(--field); border: 1px solid var(--line); display: flex; align-items: center; gap: 15px; padding: 0 16px 0 19px; }
+  .ask > i { width: 26px; height: 26px; color: var(--blue); }
+  .ask input { font-size: 15px; }
+  .send { width: 32px; height: 32px; border-radius: 50%; background: var(--chip); display: grid; place-items: center; }
+  .send i { width: 16px; height: 16px; color: var(--muted); }
+  h3 { margin-top: 42px; font-size: 16px; font-weight: 600; }
+  .grid { margin-top: 13px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px 14px; }
+  .card { position: relative; border-radius: 10px; background: var(--card); border: 1px solid var(--line); padding: 15px 15px 14px 70px; }
+  .tile { position: absolute; left: 15px; top: 15px; width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, currentColor 17%, transparent); }
+  .tile i { width: 24px; height: 24px; }
+  .card strong { display: block; font-size: 14.500px; font-weight: 600; line-height: 22px; }
+  .tag { display: inline-block; margin-top: 3px; font-size: 11.500px; font-weight: 600; }
+  .card p { margin-top: 7px; font-size: 12.500px; line-height: 19px; color: var(--muted); min-height: 38px; }
+  .foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .path { display: flex; align-items: center; gap: 6px; min-width: 0; font: 11.500px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+  .path i { width: 13px; height: 13px; }
+  .path span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .run { height: 28px; border-radius: 14px; padding: 0 13px 0 10px; }
+</style>
+<script>try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}</script>
+</head>
+<body>
+
+<header>
+  <span class="logo"><i data-i="logo"></i></span>
+  <span class="name">Woorkshop.com</span>
+  <span id="versions"></span><span style="flex:1"></span>
+  <span class="drive" title="Linked once, on day one. Every routine can reach it."><i data-i="folder"></i><b>M: drive</b> linked</span>
+  <button class="theme" id="theme" title="Switch between light and dark" aria-label="Switch between light and dark theme"><i class="sun" data-i="sun"></i><i class="moon" data-i="moon"></i></button>
+  <span class="avatar"><i data-i="userf"></i></span>
+</header>
+
+<div class="app">
+  <aside>
+    <div class="top">
+      <h2>Work flows <button class="new"><i data-i="plus"></i>New routine</button></h2>
+      <label class="find"><i data-i="search"></i><input id="q" placeholder="Search routines..."></label>
+    </div>
+    <ul class="flows" id="flows"></ul>
+    <div class="chat"><i data-i="chat"></i><div><b>Chat</b><span>For anything that isn't a routine</span></div></div>
+  </aside>
+
+  <main>
+    <h1>What do you want done?</h1>
+    <p class="sub">Pick a routine and run it with one click, or just ask.</p>
+    <label class="ask"><i data-i="sparkle"></i><input placeholder="What would you like to do?"><span class="send"><i data-i="arrow"></i></span></label>
+    <h3>Routines you run most</h3>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<script src="versions.js"></script>
+<script>
+const S = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const F = p => `<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">${p}</svg>`;
+const K = 'stroke="#0d121a" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const I = {
+  logo: S('<path d="M19 20 8.500 9.500" stroke-width="2.600"/><path d="M4.800 11.200 10.200 5.800" stroke-width="4.600" stroke-linecap="butt"/><path d="M5 20 15.240 9.260" stroke-width="2.600"/><path d="M20.690 6.720A3.200 3.200 0 1 1 17.780 3.810" stroke-width="2.600"/>'),
+  search: S('<circle cx="11" cy="11" r="7"/><path d="m20.500 20.500-4.500-4.500"/>'),
+  plus: S('<path d="M12 4v16M4 12h16"/>'),
+  down: S('<path d="m5 9 7 7 7-7"/>'),
+  right: S('<path d="m9 5 7 7-7 7"/>'),
+  arrow: S('<path d="M4 12h15M13 6l6 6-6 6"/>'),
+  play: F('<path d="M7 4.500v15l12.500-7.500z"/>'),
+  tick: S('<path d="m5 12.500 4.500 4.500L19 7" stroke-width="2.600"/>'),
+  userf: F('<circle cx="12" cy="8" r="4.200"/><path d="M3.500 21a8.500 8.500 0 0 1 17 0z"/>'),
+  chat: S('<path d="M21 11.500a8.500 8.500 0 0 1-12.600 7.400L3 21l2-5.300A8.500 8.500 0 1 1 21 11.500z"/>'),
+  folder: F('<path d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/>'),
+  warn: F('<path d="M12 2.500 1.500 21h21z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>').replace('</svg>', `<path d="M12 10v5M12 18v.100" ${K}/></svg>`),
+  shield: S('<path d="M12 2 4 5v6c0 5 3.500 9 8 11 4.500-2 8-6 8-11V5z" fill="currentColor" fill-opacity=".250"/><path d="m8.500 12 2.500 2.500 4.500-5"/>'),
+  heart: S('<path d="M19 14c1.490-1.460 3-3.210 3-5.500A5.500 5.500 0 0 0 16.500 3c-1.760 0-3 .500-4.500 2-1.500-1.500-2.740-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4.050 3 5.500l7 7z"/><path d="M3.500 11.500h4l1.500-3 3 6 1.500-3h3"/>'),
+  doc: S('<path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M9 12h6M9 16h6"/>'),
+  clipboard: S('<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="currentColor"/>'),
+  users: F('<circle cx="9" cy="8" r="4"/><path d="M1 21a8 8 0 0 1 16 0z"/><circle cx="17.500" cy="8.500" r="3"/><path d="M17.500 13c3.500.300 5.500 3.500 5.500 8h-4a10 10 0 0 0-3-7.500z"/>'),
+  monitor: S('<rect x="3" y="4" width="18" height="12" rx="1.500"/><path d="M8 21h8M12 16v5"/>'),
+  check: S('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7.500 12.500 3 3 6-6.500"/>'),
+  calendar: S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  split: S('<path d="M5 3h9l5 5v5M5 3v18h6"/><rect x="13" y="15" width="8" height="6" rx="1"/>'),
+  bell: S('<path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 8h-17C3.500 16 6 15 6 9zM10 20.500a2.200 2.200 0 0 0 4 0"/>'),
+  pen: S('<path d="M4 20h4L19.500 8.500a2.100 2.100 0 0 0-3-3L5 17z"/><path d="M14.500 7.500l3 3"/>'),
+  sparkle: F('<path d="M10 4c.600 5 2.300 6.700 8 8-5.700 1.300-7.400 3-8 8-.600-5-2.300-6.700-8-8 5.700-1.300 7.400-3 8-8zM19 2c.200 1.800.900 2.600 3 3-2.100.400-2.800 1.200-3 3-.200-1.800-.900-2.600-3-3 2.100-.400 2.800-1.200 3-3z"/>'),
+  sun: S('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>'),
+  moon: F('<path d="M20.500 14.500A8.500 8.500 0 1 1 9.500 3.500a7 7 0 0 0 11 11z"/>'),
+};
+
+// A work flow is a heading; its routines sit directly under it. Each routine knows its own folder on the drive.
+const FLOWS = [
+  { n: 'Incidents', i: 'warn', c: '#f5a524', open: true, r: [
+    ['Log incident', 'clipboard', 'Record an incident and follow the required steps.', 'M:\\Safety\\Incidents'],
+    ['Notify stakeholders', 'users', 'Tell the right people, with the report attached.', 'M:\\Safety\\Incidents'],
+    ['Create presentation', 'monitor', 'Build a slide deck from the incident report.', 'M:\\Safety\\Incidents\\Decks'],
+    ['Follow up actions', 'check', 'List open actions and who owns each one.', 'M:\\Safety\\Actions'] ] },
+  { n: 'Safety Reporting', i: 'shield', c: '#2fb39a', open: true, r: [
+    ['Weekly safety report', 'doc', 'Pull the week\u2019s figures into the report template.', 'M:\\Safety\\Reports'],
+    ['Split site procedures', 'split', 'Split one procedures document into a PDF for each.', 'M:\\Procedures'],
+    ['Toolbox talk notes', 'pen', 'Turn rough notes into a signed-off record.', 'M:\\Safety\\Toolbox'] ] },
+  { n: 'Fitness For Work', i: 'heart', c: '#f0708a', open: true, r: [
+    ['Check medical certificates', 'calendar', 'Find certificates that expire in the next 60 days.', 'M:\\HR\\Medicals'],
+    ['Send expiry reminders', 'bell', 'Draft a reminder for each person on the list.', 'M:\\HR\\Medicals'] ] },
+  { n: 'Document Review', i: 'doc', c: '#a78bfa', open: false, r: [
+    ['Apply review as tracked changes', 'pen', 'Put an emailed review into the document as tracked changes.', 'M:\\Projects'],
+    ['Read procedure', 'doc', 'Open and review a procedure or policy document.', 'M:\\Procedures'] ] },
+];
+
+const ico = (name, cls = '', style = '') => `<i class="${cls}" data-i="${name}" style="${style}">${I[name]}</i>`;
+document.querySelectorAll('i[data-i]').forEach(el => el.innerHTML = I[el.dataset.i] || '');
+
+function draw(filter = '') {
+  const f = filter.trim().toLowerCase();
+  document.getElementById('flows').innerHTML = FLOWS.map((fl, a) => {
+    const rs = fl.r.map((r, b) => ({ r, b })).filter(x => !f || x.r[0].toLowerCase().includes(f));
+    if (f && !rs.length) return '';
+    const open = f ? true : fl.open;
+    return `<li class="flow"><div class="head" data-flow="${a}">${ico(open ? 'down' : 'right', 'chev')}${ico(fl.i, 'ic', 'color:' + fl.c)}${fl.n}<span class="count">${fl.r.length}</span></div>` +
+      (open ? `<ul>${rs.map(x => `<li><div class="rt${a === 0 && x.b === 0 && !f ? ' on' : ''}" title="${x.r[3]}">${ico(x.r[1], 'ic')}${x.r[0]}<button class="go">${I.play.replace('<svg', '<svg width="12" height="12"')}Run</button></div></li>`).join('')}</ul>` : '') + '</li>';
+  }).join('');
+}
+draw();
+
+const picks = [[0, 0], [1, 1], [3, 0], [1, 0], [2, 0], [0, 2]];
+document.getElementById('grid').innerHTML = picks.map(([a, b]) => {
+  const fl = FLOWS[a], r = fl.r[b];
+  return `<div class="card"><span class="tile" style="color:${fl.c}">${ico(r[1])}</span><strong>${r[0]}</strong><span class="tag" style="color:${fl.c}">${fl.n}</span><p>${r[2]}</p>` +
+    `<div class="foot"><span class="path">${ico('folder')}<span>${r[3]}</span></span><button class="run">${I.play.replace('<svg', '<svg width="12" height="12"')}Run</button></div></div>`;
+}).join('');
+
+// one click runs it (pretend)
+document.addEventListener('click', e => {
+  const b = e.target.closest('.go, .run');
+  if (b) {
+    e.stopPropagation();
+    if (b.classList.contains('busy')) return;
+    const was = b.innerHTML;
+    b.classList.remove('done'); b.classList.add('busy'); b.textContent = 'Running\u2026';
+    setTimeout(() => { b.classList.remove('busy'); b.classList.add('done'); b.innerHTML = I.tick.replace('<svg', '<svg width="13" height="13"') + 'Done'; }, 1400);
+    setTimeout(() => { b.classList.remove('done'); b.innerHTML = was; }, 3600);
+    return;
+  }
+  const h = e.target.closest('.head');
+  if (h) { const fl = FLOWS[h.dataset.flow]; fl.open = !fl.open; draw(document.getElementById('q').value); return; }
+  const r = e.target.closest('.rt');
+  if (r) { document.querySelectorAll('.rt.on').forEach(o => o.classList.remove('on')); r.classList.add('on'); }
+});
+document.getElementById('q').addEventListener('input', e => draw(e.target.value));
+document.getElementById('theme').addEventListener('click', () => {
+  const light = document.documentElement.classList.toggle('light');
+  try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch (e) {}
+});
+</script>
+</body>
+</html>
