@@ -41,6 +41,9 @@ nothing else does. No login, no database, no engine.
 - **W3. Settle the side list.** Jay asked whether the side list will be branches of
   routine types and routine sub-tasks. Ken, 21 Dec 2026: "I think we would set up
   a job and see".
+- **W4. Bring the folder to the home Mini.** The Mini has no copy of this folder
+  yet. Once, in any session there: clone `Transfoorm/woorkshop.com` into
+  `~/App/ws`, then say `PICKUP` in a session in that folder.
 
 ## ASKED, NOT DECIDED
 
@@ -62,3 +65,7 @@ is made, and what a second computer shows before its folder is linked.
 ## DONE
 
 - 21 Dec 2026: the mock site is live at woorkshop.com with Example 1 and Example 2.
+- 21 Dec 2026: `PICKUP` and `HANDOFF` are defined for this folder in `CLAUDE.md`
+  (Ken: "we better clone a Handoff and a pickup across"), with how the site is
+  hosted (GitHub Pages, DNS at GoDaddy, https on) and how to add an example.
+  `_config.yml` keeps `CLAUDE.md` and this board off the website itself.

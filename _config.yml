@@ -1,0 +1,4 @@
+exclude:
+  - CLAUDE.md
+  - HANDOVER.md
+  - download.jpeg
